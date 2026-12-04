@@ -201,6 +201,7 @@ router.get('/api/owner/reservations', requireOwner, async (req, res) => {
        SELECT r.id, r.user_id, r.hotel, r.tipo_alojamiento, r.check_in, r.check_out,
               TO_CHAR(r.check_in_time, 'HH24:MI') AS check_in_time,
               TO_CHAR(r.check_out_time, 'HH24:MI') AS check_out_time, r.huespedes,
+              r.reservation_quantity,
               r.reservation_mode, r.reservation_series_id,
               (
                 r.check_out < (CURRENT_TIMESTAMP AT TIME ZONE 'America/Bogota')::date
@@ -424,7 +425,8 @@ router.put('/api/owner/reservations/:id', requireOwner, async (req, res) => {
        WHERE id = ANY($3::int[])
        RETURNING id, user_id, hotel, estado, check_in, check_out,
                  TO_CHAR(check_in_time, 'HH24:MI') AS check_in_time,
-                 TO_CHAR(check_out_time, 'HH24:MI') AS check_out_time, huespedes, place_id,
+                 TO_CHAR(check_out_time, 'HH24:MI') AS check_out_time, huespedes,
+                 reservation_quantity, place_id,
                  reservation_mode, reservation_series_id`,
       [estado, reason || (estado === 'cancelada' ? 'Cancelada por el anfitrión.' : null), reservationIds]
     );

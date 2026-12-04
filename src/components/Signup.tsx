@@ -23,7 +23,7 @@ export default function Signup() {
 
   useEffect(() => {
     if (!success) return;
-    const timer = window.setTimeout(() => navigate('/login', { replace: true }), 2000);
+    const timer = window.setTimeout(() => navigate('/login', { replace: true, state: { newAccount: true } }), 2000);
     return () => window.clearTimeout(timer);
   }, [navigate, success]);
 
@@ -107,7 +107,7 @@ export default function Signup() {
         <>
           <AuthMessage tone="success">Tu cuenta se creó correctamente. Te llevamos al inicio de sesión...</AuthMessage>
           <p className="wp-auth__footer">
-            <Link to="/login" className="wp-auth__text-link">Iniciar sesión ahora</Link>
+            <Link to="/login" state={{ newAccount: true }} className="wp-auth__text-link">Iniciar sesión ahora</Link>
           </p>
         </>
       ) : (
@@ -200,15 +200,22 @@ export default function Signup() {
             />
             Quiero publicar y administrar mis espacios.
           </label>
-          <label className="wp-auth__checkbox">
+          <div className="wp-auth__checkbox">
             <input
+              id="signup-terms"
               type="checkbox"
               checked={accepted}
               onChange={(event) => setAccepted(event.target.checked)}
               disabled={loading}
+              aria-labelledby="signup-terms-label"
             />
-            Acepto los términos y condiciones.
-          </label>
+            <span>
+              <label id="signup-terms-label" htmlFor="signup-terms">He leído y acepto los </label>
+              <Link to="/terms" target="_blank" rel="noopener noreferrer" className="wp-auth__text-link">
+                términos y condiciones
+              </Link>.
+            </span>
+          </div>
           {error && <AuthMessage tone="error">{error}</AuthMessage>}
           <button type="submit" className="wp-auth__submit" disabled={loading} aria-busy={loading}>
             {loading ? 'Creando cuenta...' : 'Crear cuenta'}

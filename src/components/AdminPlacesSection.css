@@ -38,20 +38,16 @@
   outline-offset: 2px;
 }
 
-.ad-top {
+.places-actions-row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   margin-bottom: 24px;
 }
 
-.ad-top--actions {
-  justify-content: flex-end;
-}
-
-.ad-btn {
+.places-action-button {
   display: inline-flex;
   min-height: 42px;
   align-items: center;
@@ -67,43 +63,44 @@
   transition: transform 0.25s var(--d-ease), box-shadow 0.25s, border-color 0.25s, background 0.25s;
 }
 
-.ad-btn:active:not(:disabled) {
+.places-action-button:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-.ad-btn:disabled {
+.places-action-button:disabled {
   cursor: wait;
   opacity: 0.6;
 }
 
-.ad-btn--solid {
+.places-action-button--primary {
+  background-color: #596cf0;
   background: linear-gradient(135deg, var(--d-brand), var(--d-violet));
   box-shadow: 0 8px 22px -10px var(--d-violet);
   color: #fff;
 }
 
-.ad-btn--solid:hover:not(:disabled) {
+.places-action-button--primary:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 12px 28px -10px var(--d-violet);
 }
 
-.ad-btn--ghost {
+.places-action-button--ghost {
   border-color: var(--d-line);
   background: transparent;
   color: var(--d-text);
 }
 
-.ad-btn--ghost:hover {
+.places-action-button--ghost:hover {
   border-color: var(--d-muted);
 }
 
-.ad-btn--danger {
+.places-action-button--danger {
   border-color: color-mix(in srgb, var(--d-bad) 50%, transparent);
   background: transparent;
   color: var(--d-bad);
 }
 
-.ad-btn--danger:hover {
+.places-action-button--danger:hover {
   background: color-mix(in srgb, var(--d-bad) 12%, transparent);
 }
 
@@ -548,7 +545,7 @@
   opacity: 0.6;
 }
 
-.ad-toast {
+.admin-status-toast {
   position: fixed;
   z-index: 90;
   bottom: 24px;
@@ -571,12 +568,12 @@
   transition: transform 0.5s var(--d-ease), opacity 0.3s;
 }
 
-.ad-toast.is-on {
+.admin-status-toast.is-on {
   transform: translate(-50%, 0);
   opacity: 1;
 }
 
-.ad-toast svg {
+.admin-status-toast svg {
   width: 16px;
   height: 16px;
   flex: none;
@@ -587,7 +584,7 @@
   stroke-width: 2;
 }
 
-.ad-toast.is-error svg {
+.admin-status-toast.is-error svg {
   stroke: var(--d-bad);
 }
 
@@ -764,7 +761,7 @@
   color: #fff;
 }
 
-.ad-bulk {
+.places-bulk-actions {
   position: fixed;
   bottom: 20px;
   left: 50%;
@@ -782,12 +779,12 @@
   backdrop-filter: blur(14px);
 }
 
-.ad-bulk b {
+.places-bulk-actions b {
   margin-right: 5px;
   white-space: nowrap;
 }
 
-.ad-bulk .ad-btn {
+.places-bulk-actions .places-action-button {
   min-height: 36px;
   padding: 7px 12px;
 }
@@ -932,7 +929,7 @@
     max-width: none;
   }
 
-  .ad-bulk {
+  .places-bulk-actions {
     width: calc(100% - 20px);
     flex-wrap: wrap;
     justify-content: center;

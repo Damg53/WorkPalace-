@@ -1,0 +1,41 @@
+.wp-terms-page .wp-auth__content {
+  place-items: start center;
+}
+
+.wp-terms-page .wp-auth__card {
+  width: min(100%, 760px);
+}
+
+.wp-terms__content {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+  color: var(--auth-muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.wp-terms__content section {
+  display: grid;
+  gap: 6px;
+}
+
+.wp-terms__content h3 {
+  margin: 0;
+  color: var(--auth-ink);
+  font-size: 1rem;
+}
+
+.wp-terms__content p,
+.wp-terms__notice {
+  margin: 0;
+}
+
+.wp-terms__notice {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--auth-line);
+  color: var(--auth-muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}

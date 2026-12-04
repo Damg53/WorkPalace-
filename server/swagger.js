@@ -187,7 +187,8 @@ const bodySchemas = {
     checkOutTime: stringField('Hora de salida correspondiente a la duración en horas.'),
     reservationMode: stringField('Modalidad: hour, halfDay (4 horas entre 07:00 y 18:00), fullDay (8 horas entre 07:00 y 09:00), day, night (18:00 y salida a las 08:00 después de la última noche), week, fortnight, month o appointment (de 1 a 30 citas diarias a la misma hora, inicio cada 30 minutos y duración de una hora).'),
     phone: stringField('Celular colombiano de 10 dígitos que comienza por 3.'),
-    huespedes: integerField('Cantidad de unidades o duración en horas cuando la modalidad tiene horario.'),
+    quantity: integerField('Cantidad de unidades de reserva o duración en horas; no representa huéspedes.'),
+    huespedes: integerField('Cantidad de huéspedes.'),
     couponCode: stringField('Código del cupón (opcional).'),
     payment: {
       type: 'object',

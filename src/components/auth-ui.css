@@ -46,23 +46,29 @@
   pointer-events: none;
 }
 
-.wp-auth__logo {
+.wp-auth__brand .wp-auth__logo {
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
   width: fit-content;
   color: #fff;
-  font-size: 1.45rem;
-  font-weight: 750;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.65rem, 2vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
   text-decoration: none;
+}
+
+.wp-auth__brand .wp-auth__logo:hover,
+.wp-auth__brand .wp-auth__logo:focus-visible {
+  color: #fff;
 }
 
 .wp-auth__logo img {
   display: block;
-  width: 72px;
-  height: 72px;
+  width: 100px;
+  height: 100px;
   object-fit: contain;
   border-radius: 12px;
 }
@@ -447,8 +453,8 @@ html[data-theme="dark"] .wp-auth__message--info {
   }
 
   .wp-auth__logo img {
-    width: 64px;
-    height: 64px;
+    width: 80px;
+    height: 80px;
   }
 
   .wp-auth--wide .wp-auth__card {

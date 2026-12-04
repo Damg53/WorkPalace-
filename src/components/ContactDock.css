@@ -47,8 +47,8 @@
   text-align: center;
   max-width: 440px;
   margin-bottom: 30px;
-  opacity: 0;
-  transform: translateY(10px);
+  opacity: 1;
+  transform: none;
   animation: contact-dock-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s forwards;
 }
 
@@ -65,8 +65,8 @@
   justify-content: center;
   gap: 10px;
   flex-wrap: wrap;
-  opacity: 0;
-  transform: translateY(10px);
+  opacity: 1;
+  transform: none;
   animation: contact-dock-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s forwards;
 }
 
@@ -97,11 +97,11 @@
 .contact-dock-label { font-size: 12.5px; color: var(--paper-dim); background: rgba(10, 14, 20, 0.4); padding: 4px 12px; border-radius: 999px; opacity: 0; transform: translateY(4px); transition: opacity 0.3s ease, transform 0.3s ease; }
 .contact-dock-label--show { opacity: 1; transform: translateY(0); }
 
-.contact-dock { display: flex; align-items: flex-end; gap: 14px; padding: 14px 18px 12px; border-radius: 26px; background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); box-shadow: 0 20px 50px -18px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.08); opacity: 0; transform: translateY(28px) scale(0.96); animation: contact-dock-rise-dock 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards; transition: opacity 0.18s ease; }
+.contact-dock { display: flex; max-width: 100%; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: 14px; padding: 14px 18px 12px; border-radius: 26px; background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); box-shadow: 0 20px 50px -18px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.08); opacity: 1; transform: none; animation: contact-dock-rise-dock 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards; transition: opacity 0.18s ease; }
 .contact-dock--switching { opacity: 0.35; }
 
-.dock-item { position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 16px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.09); cursor: pointer; transform-origin: bottom center; transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; will-change: transform; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }
-.dock-item svg { width: 22px; height: 22px; stroke: var(--paper); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s ease; position: relative; z-index: 2; }
+.dock-item { position: relative; display: flex; flex: 0 0 56px; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 0; border-radius: 16px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.09); cursor: pointer; transform-origin: bottom center; transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; will-change: transform; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+.dock-item svg { flex: none; width: 22px; height: 22px; stroke: var(--paper); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s ease; position: relative; z-index: 2; }
 .dock-item::before { content: ""; position: absolute; inset: 0; border-radius: 16px; background: radial-gradient(60% 60% at 50% 30%, var(--tint, var(--amber-soft)), transparent 70%); opacity: 0; transition: opacity 0.3s ease; }
 .dock-item:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--glass-border-hover); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5); }
 .dock-item:hover::before { opacity: 1; }
@@ -122,8 +122,8 @@
 
 @media (max-width: 480px) {
   .contact-dock-page { padding: 40px 16px 48px; }
-  .contact-dock { gap: 8px; padding: 10px 12px 9px; border-radius: 22px; }
-  .dock-item { width: 48px; height: 48px; border-radius: 13px; }
+  .contact-dock { gap: 6px; padding: 10px; border-radius: 22px; }
+  .dock-item { flex-basis: 44px; width: 44px; height: 48px; border-radius: 13px; }
   .dock-item svg { width: 19px; height: 19px; }
   .contact-dock-chip { padding: 6px 12px 6px 6px; font-size: 12.5px; }
   .contact-dock-avatar { width: 24px; height: 24px; font-size: 10.5px; }

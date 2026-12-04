@@ -28,6 +28,7 @@ interface Reserva {
   checkOutRaw: string
   isHourly: boolean
   huespedes: number
+  reservation_quantity: number
   quantityLabel: string
   reservationMode: string | null
   estado: EstadoReserva
@@ -47,6 +48,7 @@ interface ReservaApiRecord {
   check_in_time?: string | null
   check_out_time?: string | null
   huespedes: number
+  reservation_quantity: number
   reservation_mode?: string | null
   reservation_series_id?: string | null
   series_count?: number
@@ -226,9 +228,10 @@ function mapReservation(reservation: ReservaApiRecord): Reserva {
     checkOutRaw: reservation.check_out,
     isHourly: Boolean(reservation.check_in_time),
     huespedes: reservation.huespedes,
+    reservation_quantity: reservation.reservation_quantity,
     quantityLabel: formatReservationQuantity(
       reservation.reservation_mode,
-      reservation.huespedes,
+      reservation.reservation_quantity,
       Boolean(reservation.check_in_time),
     ),
     reservationMode: reservation.reservation_mode ?? null,

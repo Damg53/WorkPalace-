@@ -54,6 +54,7 @@ router.get('/api/reservations', async (req, res) => {
       `SELECT r.id, r.user_id, r.hotel, r.tipo_alojamiento, r.ubicacion, r.check_in, r.check_out,
               TO_CHAR(r.check_in_time, 'HH24:MI') AS check_in_time,
               TO_CHAR(r.check_out_time, 'HH24:MI') AS check_out_time, r.huespedes,
+              r.reservation_quantity,
               r.reservation_mode, r.reservation_series_id,
               r.estado, r.cancellation_reason, r.coupon_code, r.total_amount, r.place_id, r.created_at,
               review.id AS review_id, review.rating AS review_rating, review.comment AS review_comment
@@ -83,7 +84,10 @@ router.post('/api/reservations', async (req, res) => {
       return res.status(400).json({ error: 'x-user-id inválido' });
     }
 
-    const { placeId, checkIn, checkOut, checkInTime, checkOutTime, phone, huespedes, payment, reservationMode } = req.body || {};
+    const {
+      placeId, checkIn, checkOut, checkInTime, checkOutTime, phone,
+      huespedes, quantity: requestedQuantity, payment, reservationMode,
+    } = req.body || {};
     const couponCode = typeof req.body?.couponCode === 'string'
       ? req.body.couponCode.trim().toUpperCase()
       : null;
@@ -141,7 +145,7 @@ router.post('/api/reservations', async (req, res) => {
     inTransaction = true;
 
     const placeResult = await client.query(
-      `SELECT id, name, tipo, barrio, ciudad, precio_hora, owner_active AS active, owner_id FROM places WHERE id = $1 FOR UPDATE`,
+      `SELECT id, name, tipo, barrio, ciudad, capacidad, precio_hora, owner_active AS active, owner_id FROM places WHERE id = $1 FOR UPDATE`,
       [pid]
     );
     if (placeResult.rows.length === 0) {
@@ -160,11 +164,20 @@ router.post('/api/reservations', async (req, res) => {
       inTransaction = false;
       return res.status(403).json({ error: 'No puedes reservar tu propio espacio.' });
     }
-    const quantity = Number(huespedes ?? 1);
+    const hasExplicitQuantity = requestedQuantity !== undefined;
+    const quantity = Number(requestedQuantity ?? huespedes ?? 1);
     if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 120) {
       await client.query('ROLLBACK');
       inTransaction = false;
       return res.status(400).json({ error: 'La cantidad de unidades de la reserva no es válida.' });
+    }
+    const guestCount = Number(hasExplicitQuantity ? huespedes ?? 1 : 1);
+    const capacity = Number(place.capacidad);
+    const maxGuests = Number.isSafeInteger(capacity) && capacity > 0 ? Math.min(capacity, 120) : 120;
+    if (!Number.isSafeInteger(guestCount) || guestCount < 1 || guestCount > maxGuests) {
+      await client.query('ROLLBACK');
+      inTransaction = false;
+      return res.status(400).json({ error: `La cantidad de huéspedes debe estar entre 1 y ${maxGuests}.` });
     }
     const isNightReservation = reservationMode === 'night';
     const isAppointmentReservation = reservationMode === 'appointment';
@@ -228,6 +241,13 @@ router.post('/api/reservations', async (req, res) => {
       const existingReservation = await client.query(
         `SELECT id FROM reservations
          WHERE place_id = $1 AND active = TRUE AND estado IN ('pendiente', 'confirmada')
+           AND (
+             check_out > (CURRENT_TIMESTAMP AT TIME ZONE 'America/Bogota')::date
+             OR (
+               check_out = (CURRENT_TIMESTAMP AT TIME ZONE 'America/Bogota')::date
+               AND COALESCE(check_out_time, TIME '23:59:59') > (CURRENT_TIMESTAMP AT TIME ZONE 'America/Bogota')::time
+             )
+           )
            AND check_out >= $2::date AND check_in <= $3::date
            AND (
              $4::time IS NULL
@@ -284,19 +304,19 @@ router.post('/api/reservations', async (req, res) => {
       const insert = await client.query(
         `INSERT INTO reservations (
            user_id, hotel, tipo_alojamiento, ubicacion, check_in, check_out,
-           check_in_time, check_out_time, huespedes, estado, place_id,
+           check_in_time, check_out_time, huespedes, reservation_quantity, estado, place_id,
            coupon_code, total_amount, reservation_mode, reservation_series_id
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pendiente', $10, $11, $12, $13, $14)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'pendiente', $11, $12, $13, $14, $15)
          RETURNING id, user_id, hotel, tipo_alojamiento, ubicacion, check_in, check_out,
                    TO_CHAR(check_in_time, 'HH24:MI') AS check_in_time,
                    TO_CHAR(check_out_time, 'HH24:MI') AS check_out_time,
-                   huespedes, estado, place_id, coupon_code, total_amount,
+                   huespedes, reservation_quantity, estado, place_id, coupon_code, total_amount,
                    reservation_mode, reservation_series_id, created_at`,
         [
           uid, place.name, place.tipo, ubicacion, interval.checkIn, interval.checkOut,
-          interval.checkInTime, interval.checkOutTime, isAppointmentReservation ? 1 : quantity,
-          pid, index === 0 ? couponCode : null,
+          interval.checkInTime, interval.checkOutTime, guestCount,
+          isAppointmentReservation ? 1 : quantity, pid, index === 0 ? couponCode : null,
           totalPerAppointment + (index < extraAmountCount ? 1 : 0),
           reservationMode ?? null, reservationSeriesId,
         ]
@@ -363,7 +383,7 @@ router.get('/api/admin/reservations', requireAdmin, async (_req, res) => {
               r.check_out,
               TO_CHAR(r.check_in_time, 'HH24:MI') AS check_in_time,
               TO_CHAR(r.check_out_time, 'HH24:MI') AS check_out_time,
-              r.huespedes,
+              r.huespedes, r.reservation_quantity,
               r.estado,
               r.cancellation_reason,
               r.active,
@@ -385,7 +405,7 @@ router.get('/api/admin/reservations', requireAdmin, async (_req, res) => {
              p.precio_hora,
              (SELECT legacy_place.precio_hora FROM places legacy_place WHERE legacy_place.name = r.hotel ORDER BY legacy_place.id DESC LIMIT 1),
              45000
-           )::numeric * COALESCE(r.huespedes, 1) AS subtotal,
+           )::numeric * COALESCE(r.reservation_quantity, 1) AS subtotal,
            COALESCE(c.discount, 0)::numeric AS discount
        ) estimate
        ORDER BY r.check_in DESC, r.id DESC`
@@ -417,7 +437,7 @@ router.put('/api/admin/reservations/:id', requireAdmin, async (req, res) => {
 
     const previousResult = await client.query(
       `SELECT id, user_id, hotel, estado, check_in, check_out, check_in_time, check_out_time,
-              huespedes, reservation_series_id, place_id
+              huespedes, reservation_quantity, reservation_series_id, place_id
        FROM reservations
        WHERE id = $1
           OR reservation_series_id = (SELECT reservation_series_id FROM reservations WHERE id = $1)
@@ -435,8 +455,7 @@ router.put('/api/admin/reservations/:id', requireAdmin, async (req, res) => {
     const normalizeDate = (value) => value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10);
     const scheduleChanged =
       (checkIn && normalizeDate(checkIn) !== normalizeDate(previous.check_in))
-      || (checkOut && normalizeDate(checkOut) !== normalizeDate(previous.check_out))
-      || (typeof huespedes === 'number' && Number(huespedes) !== Number(previous.huespedes));
+      || (checkOut && normalizeDate(checkOut) !== normalizeDate(previous.check_out));
     if (reservationIds.length > 1 && scheduleChanged) {
       await client.query('ROLLBACK');
       inTransaction = false;
@@ -446,11 +465,6 @@ router.put('/api/admin/reservations/:id', requireAdmin, async (req, res) => {
       await client.query('ROLLBACK');
       inTransaction = false;
       return res.status(400).json({ error: 'Selecciona un motivo para cancelar la reserva.' });
-    }
-    if (previous.check_in_time && typeof huespedes === 'number' && huespedes !== previous.huespedes) {
-      await client.query('ROLLBACK');
-      inTransaction = false;
-      return res.status(400).json({ error: 'La duración de una reserva por hora no se puede cambiar desde administración.' });
     }
     if (cancellationReason.length > 500) {
       await client.query('ROLLBACK');
@@ -474,7 +488,7 @@ router.put('/api/admin/reservations/:id', requireAdmin, async (req, res) => {
       RETURNING id, user_id, hotel, tipo_alojamiento, ubicacion, check_in, check_out,
                 TO_CHAR(check_in_time, 'HH24:MI') AS check_in_time,
                 TO_CHAR(check_out_time, 'HH24:MI') AS check_out_time,
-                huespedes, estado, cancellation_reason, active, place_id, total_amount, created_at`,
+                huespedes, reservation_quantity, estado, cancellation_reason, active, place_id, total_amount, created_at`,
       [
         checkIn || null,
         checkOut || null,
