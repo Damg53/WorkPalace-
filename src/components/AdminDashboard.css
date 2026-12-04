@@ -1861,7 +1861,7 @@ html[data-theme="light"] .admin-header p {
   color: var(--admin-muted);
 }
 
-.admin-container > .ad-toast {
+.admin-container > .admin-status-toast {
   --d-line: var(--admin-border);
   --d-surface: var(--admin-surface);
   --d-text: var(--admin-text);

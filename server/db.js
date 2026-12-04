@@ -221,6 +221,7 @@ async function createTablesIfNotExist() {
         check_in_time TIME,
         check_out_time TIME,
         huespedes INT NOT NULL DEFAULT 1,
+        reservation_quantity INT NOT NULL DEFAULT 1,
         estado VARCHAR(20) NOT NULL DEFAULT 'pendiente',
         cancellation_reason TEXT,
         coupon_code VARCHAR(50),
@@ -236,6 +237,15 @@ async function createTablesIfNotExist() {
     await pool.query('ALTER TABLE reservations ADD COLUMN IF NOT EXISTS check_out_time TIME;');
     await pool.query('ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reservation_mode VARCHAR(30);');
     await pool.query('ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reservation_series_id UUID;');
+    await pool.query('ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reservation_quantity INT;');
+    await pool.query(`
+      UPDATE reservations
+      SET reservation_quantity = GREATEST(COALESCE(huespedes, 1), 1),
+          huespedes = 1
+      WHERE reservation_quantity IS NULL;
+    `);
+    await pool.query('ALTER TABLE reservations ALTER COLUMN reservation_quantity SET DEFAULT 1;');
+    await pool.query('ALTER TABLE reservations ALTER COLUMN reservation_quantity SET NOT NULL;');
     await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_reservations_user_coupon ON reservations(user_id, coupon_code);');
     await pool.query('CREATE INDEX IF NOT EXISTS idx_reservations_series_id ON reservations(reservation_series_id);');
     await pool.query('CREATE INDEX IF NOT EXISTS idx_reservations_user_id ON reservations(user_id);');

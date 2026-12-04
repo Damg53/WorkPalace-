@@ -26,6 +26,7 @@ interface Place {
   barrio: string | null
   ciudad: string | null
   modalidad: string | null
+  capacidad: string | null
   precio_hora: number | null
   owner_active?: boolean
   active?: boolean
@@ -216,6 +217,7 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
   const [startTimeInput, setStartTimeInput] = useState(() => to12HourTime(nextAvailableDateTime(new Date()).time))
   const [clock, setClock] = useState(() => new Date())
   const [qty, setQty] = useState(3)
+  const [guestCountInput, setGuestCountInput] = useState('1')
   const [name, setName] = useState(user.fullName || user.username || '')
   const [email, setEmail] = useState(user.email || '')
   const [phone, setPhone] = useState('')
@@ -240,6 +242,10 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
   }, [])
 
   useEffect(() => {
+    setGuestCountInput('1')
+  }, [placeId])
+
+  useEffect(() => {
     if (!placeId) {
       setError('Espacio no especificado')
       setLoading(false)
@@ -261,7 +267,18 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
           return
         }
 
-        const found = (data.places || []).find((p: Place) => String(p.id) === String(placeId))
+        let found = (data.places || []).find((p: Place) => String(p.id) === String(placeId))
+        if (!found) {
+          const fallbackRes = await fetch(`${API}/api/places`, {
+            headers: { 'x-user-id': String(user.id) },
+          })
+          const fallbackData = await fallbackRes.json()
+          if (!fallbackRes.ok) {
+            setError(fallbackData.error || 'Error al cargar el espacio')
+            return
+          }
+          found = (fallbackData.places || []).find((p: Place) => String(p.id) === String(placeId))
+        }
         if (!found) {
           setPlace(null)
           setError('Este espacio no existe o ya no está publicado.')
@@ -317,6 +334,15 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
   const cfg = MODES.find((m) => m.id === mode) ?? MODES[0]
   const barUnit = BAR_UNITS[mode]
   const maxQty = cfg.max
+  const parsedCapacity = Number(place?.capacidad)
+  const maxGuests = Number.isSafeInteger(parsedCapacity) && parsedCapacity > 0
+    ? Math.min(parsedCapacity, 120)
+    : 120
+  const guestCount = Number(guestCountInput)
+  const guestCountIsValid = /^\d+$/.test(guestCountInput)
+    && Number.isSafeInteger(guestCount)
+    && guestCount >= 1
+    && guestCount <= maxGuests
   const earliest = nextAvailableDateTime(clock)
   const earliestAppointment = nextAvailableDateTimeAtInterval(clock, 30)
   const todayInBogota = bogotaDateTime(clock).date
@@ -335,6 +361,9 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
       : fixedSchedule?.minStartTime ?? '00:00'
   const maximumTime = fixedSchedule?.maxStartTime
   const timeMinuteStep = appointmentMode ? 30 : fixedSchedule?.minuteStep ?? 1
+  const selectedStartTimeIsPast = timeBasedMode
+    && isValidTimeValue(startTime)
+    && Date.parse(`${date}T${startTime}:00-05:00`) <= Date.now()
   const reservationStartTime = fixedSchedule?.startTime ?? (isValidTimeValue(startTime) ? startTime : minimumTime)
   const reservationHours = mode === 'hour'
     ? qty
@@ -366,12 +395,7 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
         ? earliestAppointment.date
         : addDaysToDateInput(todayInBogota, 1)
     if (date < minDate) setDate(minDate)
-    if (mode === 'hour' && date === earliest.date && isValidTimeValue(startTime) && startTime < earliest.time) {
-      setStartTime(earliest.time)
-    } else if (appointmentMode && date === earliestAppointment.date && isValidTimeValue(startTime) && startTime < earliestAppointment.time) {
-      setStartTime(earliestAppointment.time)
-    }
-  }, [appointmentMode, clock, date, earliest.date, earliest.time, earliestAppointment.date, earliestAppointment.time, mode, startTime, todayInBogota])
+  }, [appointmentMode, date, earliest.date, earliestAppointment.date, mode, todayInBogota])
 
   const changeMode = (m: Mode) => {
     setMode(m)
@@ -448,7 +472,7 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
   const phoneOk = isValidColombianMobile(phone)
   const expiryOk = isValidCardExpiry(exp)
   const cardOk = pay !== 'card' || (card.replace(/\s/g, '').length === 16 && expiryOk && cvc.length >= 3)
-  const canPay = name.trim().length > 2 && emailOk && phoneOk && cardOk && terms
+  const canPay = name.trim().length > 2 && emailOk && phoneOk && cardOk && terms && guestCountIsValid
 
   async function handlePay() {
     if (!place || !user.id) return
@@ -471,6 +495,10 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
       setError('Selecciona una hora dentro del horario permitido para esta jornada.')
       return
     }
+    if (!guestCountIsValid) {
+      setError(`Selecciona entre 1 y ${maxGuests} huéspedes.`)
+      return
+    }
     if (!phoneOk) {
       setError('Ingresa un celular colombiano de 10 dígitos que empiece por 3.')
       return
@@ -485,14 +513,11 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
     }
     setError(null)
     setStatus('paying')
+    await new Promise((resolve) => window.setTimeout(resolve, 1500))
 
     if (pay === 'card' && card.replace(/\s/g, '') === DECLINED_TEST_CARD) {
       setStatus('rejected')
       return
-    }
-
-    if (pay === 'pse' || pay === 'nequi') {
-      await new Promise((resolve) => window.setTimeout(resolve, 1500))
     }
 
     try {
@@ -509,12 +534,13 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
             ? reservationEndDate
             : addDaysToDateInput(date, qty),
           reservationMode: mode,
+          quantity: billableQuantity,
           ...(timeBasedMode ? {
             checkInTime: reservationStartTime,
             checkOutTime: reservationEndTime,
           } : {}),
           phone,
-          huespedes: billableQuantity,
+          huespedes: guestCount,
           couponCode: applied,
           payment: {
             method: pay,
@@ -685,12 +711,6 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
                   required
                   onChange={(event) => {
                     setDate(event.target.value)
-                    if (mode === 'hour' && event.target.value === earliest.date && isValidTimeValue(startTime) && startTime < earliest.time) {
-                      setStartTime(earliest.time)
-                    }
-                    if (appointmentMode && event.target.value === earliestAppointment.date && isValidTimeValue(startTime) && startTime < earliestAppointment.time) {
-                      setStartTime(earliestAppointment.time)
-                    }
                   }}
                 />
               </label>
@@ -732,6 +752,11 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
                   <output className="ck-time-summary">{hourLabel(startMinutes)} a {hourLabel(endMinutes)}{endDate === date ? '' : ' (día siguiente)'}</output>
                 </div>
               )}
+              {selectedStartTimeIsPast && (
+                <p className="ck-note ck-note--warn" role="status">
+                  Esa hora ya pasó. Elige una hora futura o cambia la fecha.
+                </p>
+              )}
 
               <div className="ck-field">
                 <span>Cantidad de {cfg.unit[1]}</span>
@@ -740,6 +765,22 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
                   <output>{qty} {qty === 1 ? cfg.unit[0] : cfg.unit[1]}</output>
                   <button type="button" aria-label="Más" disabled={qty >= maxQty} onClick={() => setQty(qty + 1)}>+</button>
                 </div>
+              </div>
+              <div className="ck-field">
+                <span>Huéspedes (máximo {maxGuests})</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={maxGuests}
+                  step={1}
+                  value={guestCountInput}
+                  aria-invalid={guestCountInput.length > 0 && !guestCountIsValid}
+                  onChange={(event) => setGuestCountInput(event.currentTarget.value)}
+                />
+                {guestCountInput.length > 0 && !guestCountIsValid && (
+                  <span className="ck-field-hint">Ingresa un número entero entre 1 y {maxGuests}.</span>
+                )}
               </div>
             </div>
           </section>
@@ -853,7 +894,7 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
 
             <div className="ck-slot">
               <strong>{slot.title}</strong>
-              <span>{slot.sub}</span>
+              <span>{slot.sub} · {guestCount} {guestCount === 1 ? 'huésped' : 'huéspedes'}</span>
             </div>
 
             <div
@@ -937,7 +978,8 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
               Cancelar
             </button>
 
-            <button type="button" className="ck-btn" disabled={!canPay || status === 'paying'} onClick={handlePay}>
+            <button type="button" className="ck-btn" disabled={!canPay || status === 'paying'} onClick={handlePay} aria-busy={status === 'paying'}>
+              {status === 'paying' && <span className="ck-loading-spinner" aria-hidden="true" />}
               {status === 'paying' ? 'Procesando pago…' : `Pagar ${cop(total)}`}
             </button>
           </div>
@@ -953,7 +995,9 @@ export default function Checkout({ user, isDark }: CheckoutProps) {
           className="ck-btn"
           disabled={!canPay || status === 'paying'}
           onClick={handlePay}
+          aria-busy={status === 'paying'}
         >
+          {status === 'paying' && <span className="ck-loading-spinner" aria-hidden="true" />}
           {status === 'paying' ? 'Procesando…' : canPay ? 'Confirmar reserva' : 'Completa tus datos'}
         </button>
       </div>

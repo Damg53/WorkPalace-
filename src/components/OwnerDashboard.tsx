@@ -25,6 +25,7 @@ interface OwnerReservation {
   check_in_time: string | null
   check_out_time: string | null
   huespedes: number
+  reservation_quantity: number
   reservation_mode?: string | null
   reservation_series_id?: string | null
   series_count?: number
@@ -570,14 +571,14 @@ export default function OwnerDashboard({ user }: OwnerDashboardProps) {
                     <article className="owner-reservation" key={reservation.id}>
                       <div>
                         <strong>{reservation.place_name}</strong>
-                        <span>{reservation.reservation_series_id ? `Serie de ${reservation.series_count ?? reservation.huespedes} citas` : `Reserva #${reservation.id}`} · {reservation.customer_name}</span>
+                        <span>{reservation.reservation_series_id ? `Serie de ${reservation.series_count ?? reservation.reservation_quantity} citas` : `Reserva #${reservation.id}`} · {reservation.customer_name}</span>
                         <span>
                           {formatReadableDate(reservation.check_in)}
                           {reservation.check_in_time ? ` · ${formatReadableTime(reservation.check_in_time)}` : ''}
                           {' al '}
                           {formatReadableDate(reservation.check_out)}
                           {reservation.check_out_time ? ` · ${formatReadableTime(reservation.check_out_time)}` : ''}
-                          {' · '}{formatReservationQuantity(reservation.reservation_mode, reservation.huespedes, Boolean(reservation.check_in_time))}
+                          {' · '}{formatReservationQuantity(reservation.reservation_mode, reservation.reservation_quantity, Boolean(reservation.check_in_time))}
                         </span>
                       </div>
                       <span className={`reservation-badge ${reservation.estado}`}>{reservation.estado}</span>

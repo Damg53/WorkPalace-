@@ -674,6 +674,10 @@
 }
 
 .ck-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
   height: 56px;
   padding: 0 24px;
@@ -687,6 +691,28 @@
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+}
+
+.ck-loading-spinner {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ck-loading-spin 0.75s linear infinite;
+}
+
+@keyframes ck-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-loading-spinner {
+    animation: none;
+  }
 }
 
 .ck-btn--secondary {

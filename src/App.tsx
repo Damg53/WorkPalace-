@@ -5,6 +5,7 @@ import './App.css'
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import Login from './components/Login.tsx'
 import Signup from './components/Signup.tsx'
+import Terms from './components/Terms.tsx'
 import ForgotPassword from './components/ForgotPassword.tsx'
 import ResetPassword from './components/ResetPassword.tsx'
 import Navbar from './components/Navbar'
@@ -120,7 +121,7 @@ function App() {
   })
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem('theme-mode')
-    return saved ? saved === 'dark' : false
+    return saved === null ? true : saved === 'dark'
   })
 
   useEffect(() => {
@@ -239,6 +240,7 @@ function App() {
             </div>
           }
         />
+        <Route path="/terms" element={<Terms />} />
         <Route
           path="/forgot-password"
           element={

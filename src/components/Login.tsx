@@ -153,7 +153,9 @@ export default function Login({ onLogin }: LoginProps) {
           />
         ) : <form onSubmit={handleSubmit} className="wp-auth__form" autoComplete="on">
           <Link to="/" className="wp-auth__back">← Volver al inicio</Link>
-          <h2 className="wp-auth__heading">Qué bueno verte de nuevo</h2>
+          <h2 className="wp-auth__heading">
+            {location.state?.newAccount === true ? 'Bienvenido a WorkPalace' : 'Qué bueno verte de nuevo'}
+          </h2>
           <p className="wp-auth__subtitle">Inicia sesión para continuar en WorkPalace.</p>
           {typeof location.state?.message === 'string' && (
             <AuthMessage tone="success">{location.state.message}</AuthMessage>

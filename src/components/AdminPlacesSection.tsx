@@ -618,8 +618,8 @@ export default function AdminPlacesSection({ places, updatePlace, togglePlaceAct
   }
 
   return <section className="users-section ad" id="places" style={{ marginTop: withTopSpacing ? '3rem' : 0 }}>
-    <div className="ad-top ad-top--actions">
-      <button className="ad-btn ad-btn--solid" type="button" onClick={toggleCreateForm}>{showForm ? 'Cancelar' : '+ Nuevo espacio'}</button>
+    <div className="places-actions-row">
+      <button className="places-action-button places-action-button--primary" type="button" onClick={toggleCreateForm}>{showForm ? 'Cancelar' : '+ Nuevo espacio'}</button>
     </div>
     <div className="ad-kpis">
       <article className="ad-kpi" style={{ '--n': 0, '--c': '#7c6cff' } as React.CSSProperties}>
@@ -912,7 +912,7 @@ export default function AdminPlacesSection({ places, updatePlace, togglePlaceAct
           </table>
         </div>
       ) : (
-        <div className="ad-vacio"><span><i className="fa fa-search" aria-hidden="true" /></span><b>{places.length ? 'No encontramos espacios' : 'No hay lugares registrados'}</b><p>{places.length ? 'Prueba con otra búsqueda o quita algunos filtros.' : 'Cuando se publiquen espacios, aparecerán aquí.'}</p>{hasFilters && <button className="ad-btn ad-btn--ghost" type="button" onClick={clearFilters}>Limpiar filtros</button>}</div>
+        <div className="ad-vacio"><span><i className="fa fa-search" aria-hidden="true" /></span><b>{places.length ? 'No encontramos espacios' : 'No hay lugares registrados'}</b><p>{places.length ? 'Prueba con otra búsqueda o quita algunos filtros.' : 'Cuando se publiquen espacios, aparecerán aquí.'}</p>{hasFilters && <button className="places-action-button places-action-button--ghost" type="button" onClick={clearFilters}>Limpiar filtros</button>}</div>
       )}
 
       <footer className="ad-pie">
@@ -927,11 +927,11 @@ export default function AdminPlacesSection({ places, updatePlace, togglePlaceAct
       </footer>
     </div>
 
-    {selectedIds.size > 0 && <div className="ad-bulk" role="status">
+    {selectedIds.size > 0 && <div className="places-bulk-actions" role="status">
       <b>{selectedIds.size} {selectedIds.size === 1 ? 'seleccionado' : 'seleccionados'}</b>
-      <button type="button" className="ad-btn ad-btn--ghost" onClick={() => void setSelectedPlacesActive(true)}>Activar</button>
-      <button type="button" className="ad-btn ad-btn--ghost" onClick={() => void setSelectedPlacesActive(false)}>Desactivar</button>
-      {deletePlaces && <button type="button" className="ad-btn ad-btn--danger" onClick={() => deletePlaces([...selectedIds])}>Eliminar</button>}
+      <button type="button" className="places-action-button places-action-button--ghost" onClick={() => void setSelectedPlacesActive(true)}>Activar</button>
+      <button type="button" className="places-action-button places-action-button--ghost" onClick={() => void setSelectedPlacesActive(false)}>Desactivar</button>
+      {deletePlaces && <button type="button" className="places-action-button places-action-button--danger" onClick={() => deletePlaces([...selectedIds])}>Eliminar</button>}
       <button type="button" className="ad-icon" onClick={() => setSelectedIds(new Set())} aria-label="Quitar selección"><i className="fa fa-times" aria-hidden="true" /></button>
     </div>}
     {editingId !== null && (
@@ -983,7 +983,7 @@ export default function AdminPlacesSection({ places, updatePlace, togglePlaceAct
         </section>
       </div>
     )}
-    <div className={`ad-toast${activeToast ? ' is-on' : ''}${activeToast?.isError ? ' is-error' : ''}`} role={activeToast?.isError ? 'alert' : 'status'}>
+    <div className={`admin-status-toast${activeToast ? ' is-on' : ''}${activeToast?.isError ? ' is-error' : ''}`} role={activeToast?.isError ? 'alert' : 'status'}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         {activeToast?.isError
           ? <path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />

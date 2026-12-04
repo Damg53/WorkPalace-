@@ -35,7 +35,7 @@ const allowedOrigins = new Set(
 app.use(cors({
   origin(origin, callback) {
     const isLocalDevelopmentOrigin = process.env.NODE_ENV !== 'production'
-      && /^https?:\/\/localhost(?::\d+)?$/.test(origin || '');
+      && /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin || '');
     callback(null, !origin || allowedOrigins.has(origin) || isLocalDevelopmentOrigin);
   },
 }));

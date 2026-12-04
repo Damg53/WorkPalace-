@@ -209,7 +209,7 @@ export default function ContactDock({ people = DEFAULT_PEOPLE }: ContactDockProp
           </a>
           {active.github && (
             <a ref={(el) => { itemRefs.current[2] = el }} className="dock-item" style={{ ['--tint' as string]: tintVar('amber') }} href={channelHrefs.github} target="_blank" rel="noopener noreferrer" aria-label="Ver GitHub" onClick={(e) => bounce(e.currentTarget)} onTouchStart={(e) => handleTouchOpen(e.currentTarget)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.4c0-.9.3-1.5.7-1.8-2.5-.3-5.2-1.3-5.2-5.6 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.5.1-3 0 0 .9-.3 3.1 1.1a10.7 10.7 0 0 1 5.6 0c2.1-1.4 3.1-1.1 3.1-1.1.6 1.5.2 2.7.1 3 .7.8 1.1 1.8 1.1 3 0 4.3-2.7 5.3-5.2 5.6.4.4.8 1.1.8 2.2V19" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" /></svg>
               <span className="dock-tooltip">GitHub</span><span className="dock-dot" />
             </a>
           )}
@@ -218,7 +218,7 @@ export default function ContactDock({ people = DEFAULT_PEOPLE }: ContactDockProp
             <span className="dock-tooltip">Instagram</span><span className="dock-dot" />
           </a>
           <button ref={(el) => { itemRefs.current[4] = el }} type="button" className="dock-item" style={{ ['--tint' as string]: tintVar('teal') }} aria-label="Copiar número de teléfono" onClick={handleCopyPhone} onTouchStart={(e) => handleTouchOpen(e.currentTarget)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 13l4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 5 5.6 1.5 1.5 0 0 1 6.5 4Z" /></svg>
+            <svg viewBox="3 2 19 20" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 13l4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 5 5.6 1.5 1.5 0 0 1 6.5 4Z" /></svg>
             <span className="dock-tooltip">Copiar número</span><span className="dock-dot" />
           </button>
         </nav>

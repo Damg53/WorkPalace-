@@ -123,7 +123,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
         </div>
       )}
       <div
-        className={`ad-toast${actionFeedback ? ' is-on' : ''}${actionFeedback?.isError ? ' is-error' : ''}`}
+        className={`admin-status-toast${actionFeedback ? ' is-on' : ''}${actionFeedback?.isError ? ' is-error' : ''}`}
         role={actionFeedback?.isError ? 'alert' : 'status'}
         aria-hidden={!actionFeedback}
       >

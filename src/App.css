@@ -502,7 +502,7 @@ html[data-theme="dark"] .feature-card::before {
 }
 
 /* Footer */
-footer {
+#site-footer {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   padding: 2rem;
@@ -510,7 +510,7 @@ footer {
   margin-top: 0;
 }
 
-footer p {
+#site-footer p {
   margin-bottom: 0.5rem;
 }
 
@@ -1469,12 +1469,12 @@ html[data-theme="dark"] .content-section p {
   }
 }
 
-html[data-theme="dark"] footer {
+html[data-theme="dark"] #site-footer {
   background: rgba(45, 45, 45, 0.95);
   color: #b0b0b0;
 }
 
-html[data-theme="dark"] footer p {
+html[data-theme="dark"] #site-footer p {
   color: #b0b0b0;
 }
 

@@ -18,11 +18,30 @@ const placesAvailabilityQuery = `SELECT p.id, p.name, p.tipo, p.direccion, p.bar
               COALESCE(NULLIF(split_part(owner.full_name, ' ', 1), ''), owner.username) AS owner_name,
               COALESCE(review_stats.average_rating, 0) AS average_rating,
               COALESCE(review_stats.review_count, 0) AS review_count,
-              p.owner_active AND block.id IS NULL AND reservation.id IS NULL AS active,
+              p.owner_active
+                AND block.id IS NULL
+                AND (
+                  reservation.id IS NULL
+                  OR (
+                    reservation.check_in_time IS NOT NULL
+                    AND reservation.check_out_time IS NOT NULL
+                    AND (
+                      p.modalidad IS NULL
+                      OR BTRIM(p.modalidad) = ''
+                      OR p.modalidad ILIKE ANY (ARRAY['%hora%', '%jornada%', '%por noche%', '%cita%'])
+                    )
+                  )
+                ) AS active,
               block.id IS NOT NULL AS has_block,
               COALESCE(block.partial_for_date, FALSE) AS has_partial_block,
               reservation.id IS NOT NULL AS has_reservation,
-              COALESCE(block.reason, CASE WHEN reservation.id IS NOT NULL THEN 'Reserva confirmada' END) AS unavailable_reason,
+              COALESCE(
+                block.reason,
+                CASE
+                  WHEN reservation.estado = 'confirmada' THEN 'Reserva confirmada'
+                  WHEN reservation.id IS NOT NULL THEN 'Solicitud pendiente'
+                END
+              ) AS unavailable_reason,
               CASE
                 WHEN block.id IS NOT NULL THEN TO_CHAR(block.block_ends_at, 'YYYY-MM-DD"T"HH24:MI')
                 WHEN reservation.id IS NOT NULL AND reservation.check_out_time IS NOT NULL
@@ -49,7 +68,7 @@ const placesAvailabilityQuery = `SELECT p.id, p.name, p.tipo, p.direccion, p.bar
          LIMIT 1
        ) block ON TRUE
        LEFT JOIN LATERAL (
-         SELECT id, check_out, check_out_time,
+         SELECT id, estado, check_out, check_in_time, check_out_time,
                 CASE
                   WHEN check_out_time IS NULL THEN check_out + INTERVAL '1 day'
                   ELSE check_out + check_out_time
@@ -58,6 +77,13 @@ const placesAvailabilityQuery = `SELECT p.id, p.name, p.tipo, p.direccion, p.bar
          WHERE place_id = p.id
            AND active = TRUE
            AND estado IN ('pendiente', 'confirmada')
+           AND (
+             check_out > (CURRENT_TIMESTAMP AT TIME ZONE 'America/Bogota')::date
+             OR (
+               check_out = (CURRENT_TIMESTAMP AT TIME ZONE 'America/Bogota')::date
+               AND COALESCE(check_out_time, TIME '23:59:59') > (CURRENT_TIMESTAMP AT TIME ZONE 'America/Bogota')::time
+             )
+           )
            AND check_out >= $1::date
            AND check_in <= $1::date
          ORDER BY available_at DESC, id DESC
